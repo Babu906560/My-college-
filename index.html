@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my website</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #073f73e5;
+        }
+
+        header {
+            text-align: center;
+            background-color: #0fbdd1e5;
+            color: rgb(103, 6, 163);
+            padding: 20px;
+            width: 100%;
+        }
+
+        section {
+            width: 100%;
+            padding: 20px;
+            background-color: rgb(114, 198, 237);
+            margin-top: 20px;
+        }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        th { background-color: #f2f2f2; }
+
+        input, button {
+            margin: 5px 0;
+            padding: 8px;
+            width: 250px;
+        }
+
+        button {
+            background-color: #466ad7;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #060e73; }
+
+        /* Media Queries for Mobile Responsiveness */
+        @media (max-width: 768px) {
+            header {
+                padding: 10px; /* Reduce padding on smaller screens */
+            }
+
+            header h1 {
+                font-size: 1.5em; /* Smaller font size for header */
+            }
+
+            section {
+                padding: 10px; /* Reduce section padding */
+                margin-top: 10px; /* Reduce margin */
+            }
+
+            input, button {
+                width: 100%; /* Full width on mobile */
+                max-width: 250px; /* But not exceeding 250px */
+                box-sizing: border-box; /* Include padding in width */
+            }
+
+            table {
+                font-size: 0.9em; /* Slightly smaller font for table */
+                overflow-x: auto; /* Allow horizontal scrolling for wide tables */
+                display: block; /* Make table scrollable */
+                white-space: nowrap; /* Prevent text wrapping in cells */
+            }
+
+            th, td {
+                padding: 6px; /* Reduce padding in table cells */
+            }
+
+            #student-table {
+                margin-top: 10px; /* Adjust margin */
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.2em; /* Even smaller on very small screens */
+            }
+
+            section {
+                padding: 5px; /* Minimal padding */
+            }
+
+            input, button {
+                padding: 6px; /* Smaller padding for inputs/buttons */
+            }
+
+            table {
+                font-size: 0.8em; /* Smaller font */
+            }
+
+            th, td {
+                padding: 4px; /* Minimal padding */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>L N College Bhagwanpur (BCA Department)</h1>
+</header>
+
+<section id="student-list">
+    <h2>Student List</h2>
+
+    <label>Enter Your Name:</label>
+    <input type="text" id="user-name">
+
+    <label>Enter Your Roll Number:</label>
+    <input type="text" id="user-roll">
+
+    <button onclick="checkAccess()">View My Data</button>
+    <button onclick="editData()">Edit My Data</button>
+
+    <table id="student-table" style="display:none;">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Roll Number</th>
+            <th>Registration Number</th>
+            <th>Sem 1</th>
+            <th>Sem 2</th>
+            <th>Sem 3</th>
+            <th>Sem 4</th>
+            <th>Sem 5</th>
+            <th>Sem 6</th>
+        </tr>
+        </thead>
+        <tbody id="student-data"></tbody>
+    </table>
+
+    <p id="access-message" style="color:red;"></p>
+</section>
+
+<section id="add-data">
+    <h2>Add/Edit Your Data</h2>
+
+    <form id="data-form">
+        <input type="text" id="add-name" placeholder="Name" required>
+        <input type="text" id="add-roll" placeholder="Roll Number" required>
+        <input type="text" id="add-reg" placeholder="Registration Number" required>
+
+        <input type="text" id="add-sem1" placeholder="Sem 1">
+        <input type="text" id="add-sem2" placeholder="Sem 2">
+        <input type="text" id="add-sem3" placeholder="Sem 3">
+        <input type="text" id="add-sem4" placeholder="Sem 4">
+        <input type="text" id="add-sem5" placeholder="Sem 5">
+        <input type="text" id="add-sem6" placeholder="Sem 6">
+
+        <button type="submit">Save Data</button>
+    </form>
+
+    <p id="save-message" style="color:green;"></p>
+</section>
+
+<script>
+    let students = [];
+
+    // Load saved data from localStorage
+    window.onload = function () {
+        loadStoredData();
+    };
+
+    function loadStoredData() {
+        students = []; // reset
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            const data = JSON.parse(localStorage.getItem(key));
+            students.push(data);
+        }
+    }
+
+    function checkAccess() {
+        const name = document.getElementById('user-name').value.trim().toLowerCase();
+        const roll = document.getElementById('user-roll').value.trim();
+
+        const student = students.find(s => s.name.toLowerCase() === name && s.roll === roll);
+
+        if (!student) {
+            document.getElementById('access-message').textContent = "No data found!";
+            document.getElementById('student-table').style.display = "none";
+            return;
+        }
+
+        document.getElementById('student-data').innerHTML = `
+            <tr>
+                <td>${student.name}</td>
+                <td>${student.roll}</td>
+                <td>${student.reg}</td>
+                <td>${student.sem1}</td>
+                <td>${student.sem2}</td>
+                <td>${student.sem3}</td>
+                <td>${student.sem4}</td>
+                <td>${student.sem5}</td>
+                <td>${student.sem6}</td>
+            </tr>
+        `;
+
+        document.getElementById('student-table').style.display = "table";
+        document.getElementById('access-message').textContent = "";
+    }
+
+    function editData() {
+        const name = document.getElementById('user-name').value.trim().toLowerCase();
+        const roll = document.getElementById('user-roll').value.trim();
+
+        const student = students.find(s => s.name.toLowerCase() === name && s.roll === roll);
+
+        if (!student) {
+            document.getElementById('access-message').textContent = "No data found!";
+            return;
+        }
+
+        document.getElementById('add-name').value = student.name;
+        document.getElementById('add-roll').value = student.roll;
+        document.getElementById('add-reg').value = student.reg;
+        document.getElementById('add-sem1').value = student.sem1;
+        document.getElementById('add-sem2').value = student.sem2;
+        document.getElementById('add-sem3').value = student.sem3;
+        document.getElementById('add-sem4').value = student.sem4;
+        document.getElementById('add-sem5').value = student.sem5;
+        document.getElementById('add-sem6').value = student.sem6;
+
+        document.getElementById('access-message').textContent = "Form loaded for editing.";
+    }
+
+    document.getElementById('data-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const data = {
+            name: document.getElementById('add-name').value.trim(),
+            roll: document.getElementById('add-roll').value.trim(),
+            reg: document.getElementById('add-reg').value.trim(),
+            sem1: document.getElementById('add-sem1').value.trim(),
+            sem2: document.getElementById('add-sem2').value.trim(),
+            sem3: document.getElementById('add-sem3').value.trim(),
+            sem4: document.getElementById('add-sem4').value.trim(),
+            sem5: document.getElementById('add-sem5').value.trim(),
+            sem6: document.getElementById('add-sem6').value.trim(),
+        };
+
+        localStorage.setItem(data.roll, JSON.stringify(data));
+
+        loadStoredData();
+        document.getElementById('save-message').textContent = "Data saved!";
+        this.reset();
+    });
+</script>
+
+</body>
+</html>
